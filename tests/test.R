@@ -20,7 +20,7 @@ for (x in list(c("4.680 kr.", 4680), c("Kr. 950", 950), c("12.500,- kr", 12500),
 
 # Invented alert mails: the real layout has not been seen yet
 card <- function(id, t, p, wrap = FALSE) {
-  u <- item_url(id); if (wrap) u <- paste0("https://click.example/?u=", utils::URLencode(u, reserved = TRUE))
+  u <- paste0("https://www.dba.dk/recommerce/forsale/item/", id); if (wrap) u <- paste0("https://click.example/?u=", utils::URLencode(u, reserved = TRUE))
   sprintf("<tr><td><a href='%s'><img src='https://images.dbastatic.dk/%s'></a></td><td><a href='%s'>%s</a><p>%s kr.</p><p>Aarhus C</p><a href='%s'>Se annonce</a></td></tr>", u, id, u, t, p, u)
 }
 eml <- function(cards, enc = "base64") {
@@ -61,6 +61,11 @@ n4 <- parse_notification(msg(real[[4]][1], real[[4]][2]))
 eq(n4$price, 1600, "thousands"); eq(n4$title, sub("^1.600 kr. - ", "", real[[4]][2]), "ad title")
 eq(is.null(parse_notification("")), TRUE, "empty notification")
 eq(is.na(parse_notification(msg("x", "Gratis sofa"))$price), TRUE, "no price")
+ad1 <- cbind(id = "n:1", parse_notification(msg("x", "1.599 kr. - GUBI C-Chair Outdoor (6 stk. haves – spar stort!)")))
+eq(ad_url(ad1), "https://www.dba.dk/recommerce/forsale/search?q=GUBI%20C%20Chair%20Outdoor%206%20stk%20haves%20spar%20stort&price_from=1599&price_to=1599&sort=PUBLISHED_DESC", "search link")
+ln <- function(u) parse_notification(sprintf('{"title":"x","body":"5 kr. - Spejl","url":"%s"}', u))$link
+eq(ln("https://www.dba.dk/recommerce/forsale/item/1"), "https://www.dba.dk/recommerce/forsale/item/1", "link from phone")
+eq(ln("https://evil.example/dba.dk/"), NA_character_, "only DBA links"); eq(ln(""), NA_character_, "empty link")
 s2 <- s; s2$data_dir <- tempfile()
 m2 <- c(vapply(real, function(r) msg(r[1], r[2]), ""), "not json", msg("Wegner y-stol", "300 kr. - Hvid havestol"),  # agent name must not match
   msg("stol", "2.000 kr. - Y-stol i eg"), msg("stol", "400 kr. - Hynder til Wegner stol"))

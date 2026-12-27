@@ -40,6 +40,8 @@ day and keeps them for 12 hours, which is too little here.
 5. For an alert on your phone: install the ntfy app, subscribe to a long random topic name, and
    put that name after `DBA_NTFY_TOPIC=` in `.Renviron`. Only finds are sent. Anyone who knows
    the name can read them.
+   Then try `Rscript test_alert.R "Trip trap højstol" 200`, with a title and price you just saw on DBA.
+   Tapping the alert should open DBA with that ad at or near the top.
 6. Start it. `crontab -e`, then add this line. It starts the bot, and restarts it if it stops:
 
        * * * * * cd ~/dba-deals && mkdir -p data && flock -n data/watch.lock Rscript run.R watch >> run.log 2>&1
@@ -108,7 +110,8 @@ Reading an alert marks it as read.
 
 ## Limits
 
-- Deals from notifications link to a search for the title. Tapping the original notification is quicker.
+- DBA's notifications carry no link to the ad. An alert therefore opens a DBA search for the same title
+  at exactly the same price, newest first, so the ad should be at or near the top.
 - It compares asking prices, because dba.dk does not show what things sold for.
 - It reads titles only. A seller who writes "gammel stol" about a Y-stol is missed.
 - For sets it cannot always tell a price per piece from a price for all. The "Check" column says so.

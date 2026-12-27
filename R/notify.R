@@ -1,6 +1,6 @@
 # Notifications from the iPhone. The phone adds each one to a list on Upstash (a small
 # hosted Redis database) and this server collects them, so nothing connects to the server.
-# A message is JSON: {"title": ..., "body": ...}
+# A message is JSON: {"title": ..., "body": ...}, and "url" if the phone can supply the ad's link
 # DBA puts the annonceagent's own name in the title and "1.600 kr. - Ad title" in the body,
 # so only the body is read. A search called "teak" must not make every hit look like teak.
 
@@ -25,13 +25,15 @@ queue_fetch <- function(s) {
 queue_done <- function(s, n) if (n > 0) upstash(s, list("LTRIM", s$queue, as.character(n), "-1"))
 
 parse_notification <- function(msg) {
-  x <- tryCatch(jsonlite::fromJSON(msg)$body, error = function(e) NULL)
+  m <- tryCatch(as.list(jsonlite::fromJSON(msg)), error = function(e) NULL)
+  x <- m$body; link <- as.character(m$url)
+  if (length(link) != 1 || !grepl("^https://(www[.])?dba[.]dk/", link)) link <- NA_character_
   if (!is.character(x) || length(x) != 1) return(NULL)
   x <- trimws(gsub("[\\s\u00a0]+", " ", enc2utf8(x), perl = TRUE))
   m <- regmatches(x, regexec("^(\\d{1,3}(?:[. ]\\d{3})+|\\d+)(?:,\\d{2})? ?kr[.]? ?[-\u2013\u2014] ?(.+)$", x, perl = TRUE, ignore.case = TRUE))[[1]]
   if (length(m)) { price <- as.numeric(gsub("[. ]", "", m[2])); x <- m[3] } else price <- NA_real_
   if (!grepl("[[:alpha:]]{2}", x)) return(NULL)
-  data.frame(title = x, price = price, location = NA_character_, image = NA_character_, stringsAsFactors = FALSE)
+  data.frame(title = x, price = price, location = NA_character_, image = NA_character_, link = link, stringsAsFactors = FALSE)
 }
 
 ad_key <- function(title, price) paste(normalise(title), price)
@@ -42,7 +44,7 @@ read_messages <- function(msgs, now) {
   ads <- do.call(rbind, got)
   if (!is.null(ads)) {
     ads$id <- paste0("n:", format(as.POSIXct(now, origin = "1970-01-01", tz = "Europe/Copenhagen"), "%Y%m%d"), ":", ad_key(ads$title, ads$price))
-    ads <- ads[!duplicated(ads$id), c("id", "title", "price", "location", "image")]
+    ads <- ads[!duplicated(ads$id), c("id", "title", "price", "location", "image", "link")]
   }
   list(ads = ads, failed = sum(vapply(got, is.null, logical(1))))
 }

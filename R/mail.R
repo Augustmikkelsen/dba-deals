@@ -110,7 +110,7 @@ link_id <- function(href) {
 
 parse_alert <- function(raw) {
   none <- data.frame(id = character(), title = character(), price = numeric(),
-                     location = character(), image = character(), stringsAsFactors = FALSE)
+                     location = character(), image = character(), link = character(), stringsAsFactors = FALSE)
   html <- mail_part(mail_lines(raw))
   if (is.null(html) || is.na(html) || !nzchar(html)) return(none)
   doc <- xml2::read_html(charToRaw(enc2utf8(html)), encoding = "UTF-8")
@@ -138,13 +138,18 @@ parse_alert <- function(raw) {
     title <- c(in_link[order(-nchar(in_link))], alt, around)[1]
     img <- xml2::xml_attr(xml2::xml_find_all(card, ".//img[contains(@src,'dbastatic')]"), "src")
     data.frame(id = id, title = title, price = find_price(xml2::xml_text(card)),
-               location = setdiff(around, title)[1], image = img[1], stringsAsFactors = FALSE)
+               location = setdiff(around, title)[1], image = img[1], link = NA_character_, stringsAsFactors = FALSE)
   })
   out <- do.call(rbind, c(list(none), rows))
   out[!is.na(out$title), , drop = FALSE]
 }
 
-# Ads from notifications carry no ad number, so link to a search for the title
-item_url <- function(id, title = "") ifelse(startsWith(as.character(id), "n:"),
-  paste0("https://www.dba.dk/recommerce/forsale/search?q=", vapply(enc2utf8(title), utils::URLencode, "", reserved = TRUE)),
-  paste0("https://www.dba.dk/recommerce/forsale/item/", id))
+# Link for one ad. Notifications carry no ad number, so unless the phone sent a link, open a DBA
+# search for the same title at exactly the same price, newest first. You open it; the bot never does.
+ad_url <- function(a) {
+  if (!is.na(a$link)) return(a$link)
+  if (!startsWith(as.character(a$id), "n:")) return(paste0("https://www.dba.dk/recommerce/forsale/item/", a$id))
+  words <- trimws(gsub("[^[:alnum:]]+", " ", enc2utf8(a$title)))
+  price <- if (is.na(a$price)) "" else sprintf("&price_from=%.0f&price_to=%.0f", a$price, a$price)
+  paste0("https://www.dba.dk/recommerce/forsale/search?q=", utils::URLencode(words, reserved = TRUE), price, "&sort=PUBLISHED_DESC")
+}

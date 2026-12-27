@@ -33,15 +33,18 @@ write_report <- function(deals, looks, s, now) {
   writeLines(enc2utf8(html), file.path(s$data_dir, "deals.html"), useBytes = TRUE)
 }
 
+# One alert per find, so that tapping it opens that ad. The free ntfy server takes 250 a day.
 push <- function(deals, looks, s) {
-  if (!nzchar(s$ntfy_topic) || !(nrow(deals) + nrow(looks))) return(invisible())
-  top <- utils::head(deals, 5)
-  look <- utils::head(looks, 5)
-  body <- paste(c(
-    if (nrow(top)) paste0("DEAL ", top$title, ": ", kr(top$price), ", est. profit ", kr(top$est_profit), "\n", top$url),
-    if (nrow(look)) paste0("Look: ", look$title, ": ", kr(look$price), " (", look$why, ")\n", look$url)), collapse = "\n\n")
-  tryCatch(httr2::request("https://ntfy.sh") |> httr2::req_url_path_append(s$ntfy_topic) |>
-             httr2::req_body_raw(enc2utf8(body), "text/plain; charset=utf-8") |> httr2::req_perform(),
-           error = function(e) message("Push failed: ", conditionMessage(e)))
+  if (!nzchar(s$ntfy_topic)) return(invisible())
+  send <- function(title, text, url, priority) tryCatch(
+    httr2::request("https://ntfy.sh") |>
+      httr2::req_body_json(list(topic = s$ntfy_topic, title = title, message = text, click = url, priority = priority)) |>
+      httr2::req_timeout(20) |> httr2::req_perform(),
+    error = function(e) message("Push failed: ", conditionMessage(e)))
+  for (i in seq_len(min(nrow(deals), 10))) with(deals[i, ],
+    send(paste0("DEAL ", kr(price), " (normal ", kr(median_price), ")"),
+         paste0(title, "\nEst. profit ", kr(est_profit), if (nzchar(notes)) paste0("\n", notes)), url, 4L))
+  for (i in seq_len(min(nrow(looks), 5))) with(looks[i, ],
+    send(paste0("Look: ", kr(price)), paste0(title, "\n", why), url, 3L))
   invisible()
 }

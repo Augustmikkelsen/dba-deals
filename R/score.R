@@ -15,7 +15,7 @@ find_looks <- function(got, judged, models, makers, s) {
       if (!length(hit) || a$price > s$look_max_price) return(NULL)
       why <- hit[1]
     }
-    data.frame(id = a$id, title = a$title, price = a$price, why = why, url = item_url(a$id, a$title), stringsAsFactors = FALSE)
+    data.frame(id = a$id, title = a$title, price = a$price, why = why, url = ad_url(a), stringsAsFactors = FALSE)
   })
   out <- do.call(rbind, out)
   if (is.null(out)) data.frame() else out[!duplicated(out$id), , drop = FALSE]
@@ -64,7 +64,7 @@ find_deals <- function(ads, history, model, s) {
     data.frame(id = a$id, model = model$model, title = a$title, price = a$price, qty = qty,
                unit_price = round(unit), median_price = round(med), comps = length(others),
                est_profit = round(profit), location = a$location, image = a$image,
-               notes = paste(notes, collapse = "; "), url = item_url(a$id, a$title), stringsAsFactors = FALSE)
+               notes = paste(notes, collapse = "; "), url = ad_url(a), stringsAsFactors = FALSE)
   })
   do.call(rbind, out)
 }
