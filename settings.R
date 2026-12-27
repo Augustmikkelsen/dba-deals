@@ -16,6 +16,12 @@ settings <- list(
   # listings are saved. Alerts that could not be read are always left in place.
   trash_when_saved = FALSE,
 
+  # Direct link to each find: one DBA search per alert, never more than this. FALSE = never contact DBA.
+  # Keep these within what you have agreed with DBA.
+  find_links     = TRUE,
+  links_per_hour = 20,
+  link_pause     = 5,         # seconds before each lookup
+
   # What counts as a deal
   min_comps     = 8,     # need this many comparable ads, or a ref_price in models.csv
   comps_days    = 180,   # how far back comparable ads may go

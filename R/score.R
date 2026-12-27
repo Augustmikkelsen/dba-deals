@@ -15,7 +15,7 @@ find_looks <- function(got, judged, models, makers, s) {
       if (!length(hit) || a$price > s$look_max_price) return(NULL)
       why <- hit[1]
     }
-    data.frame(id = a$id, title = a$title, price = a$price, why = why, url = ad_url(a), stringsAsFactors = FALSE)
+    data.frame(id = a$id, title = a$title, price = a$price, location = a$location, why = why, url = ad_url(a), stringsAsFactors = FALSE)
   })
   out <- do.call(rbind, out)
   if (is.null(out)) data.frame() else out[!duplicated(out$id), , drop = FALSE]

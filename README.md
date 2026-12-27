@@ -3,7 +3,8 @@
 Takes the ads DBA already sends you (push notifications, and the daily annonceagent email),
 recognises design furniture from the title, compares the price with other ads for the same
 model, and tells you about the cheap ones. Runs on your own server. It uses no AI model and
-never visits dba.dk itself.
+never goes looking through dba.dk. For each find it makes one DBA search to get the ad's link,
+which you can switch off.
 
     DBA app -> iPhone shortcut -> Upstash (message queue) <- your R server -> alert on your phone
 
@@ -110,8 +111,12 @@ Reading an alert marks it as read.
 
 ## Limits
 
-- DBA's notifications carry no link to the ad. An alert therefore opens a DBA search for the same title
-  at exactly the same price, newest first, so the ad should be at or near the top.
+- DBA's notifications carry no link to the ad. For each find, and only for those, the bot makes one DBA
+  search for the title and price and puts the matching ad's link in the alert. If no single ad clearly
+  matches, the alert opens that search instead, newest first.
+- Limits in `settings.R`: at most `links_per_hour` lookups, with a pause before each. If DBA refuses one,
+  lookups stop for 24 hours. DBA's terms require their permission for automated access, so keep these
+  within what you have agreed with them. `find_links = FALSE` turns lookups off.
 - It compares asking prices, because dba.dk does not show what things sold for.
 - It reads titles only. A seller who writes "gammel stol" about a Y-stol is missed.
 - For sets it cannot always tell a price per piece from a price for all. The "Check" column says so.

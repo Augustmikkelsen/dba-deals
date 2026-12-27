@@ -44,7 +44,7 @@ moved <- numeric()
 real_open <- open_mailbox
 open_mailbox <- function(s) list(validity = function() 1, uids = function(a) which(seq_along(mails) > a),
   fetch = function(u) charToRaw(mails[[u]]), trash = function(u) moved <<- u)
-s <- settings; s$mail_user <- "x"; s$data_dir <- tempfile(); s$ntfy_topic <- ""
+s <- settings; s$find_links <- FALSE; s$mail_user <- "x"; s$data_dir <- tempfile(); s$ntfy_topic <- ""
 d <- suppressMessages(run(s)); eq(sort(d$id), c("1000200", "1000203"), "deals"); eq(length(moved), 0L, "trash is off by default")
 s$trash_when_saved <- TRUE
 eq(nrow(suppressMessages(run(s))), 0L, "no repeats"); eq(moved, as.numeric(1:16), "only understood mails are trashed")
@@ -77,4 +77,22 @@ eq(nrow(suppressMessages(run(s, mail = FALSE, msgs = m3))), 0L, "same messages a
 mails <- c(mails, eml(card("1000300", "Y-stol i sæbet eg", "1.400")))
 eq(nrow(suppressMessages(run(s))), 0L, "same ad by email is not reported again")
 open_mailbox <- real_open
+
+# Direct links, against an invented page in the shape of DBA's
+page <- function(...) { j <- jsonlite::toJSON(list(queries = list(list(state = list(data = list(1))), list(state = list(data = list(docs = list(...)))))), auto_unbox = TRUE)
+  paste0("<script type='application/json'>", gsub("\n", "", jsonlite::base64_enc(charToRaw(enc2utf8(j)))), "</script>") }
+doc <- function(id, t, p, age = 0) list(id = id, heading = t, price = list(amount = p), location = "Odense", timestamp = (1.8e9 - age) * 1000)
+s$find_links <- TRUE; s$link_pause <- 0; s$links_per_hour <- 3; con <- open_db(tempfile()); asked <- character()
+f <- function(...) add_links(con, data.frame(id = "n:1", title = "Y-stol i bøg", price = 1500, location = NA_character_,
+  url = ad_url(data.frame(id = "n:1", title = "Y-stol i bøg", price = 1500, link = NA_character_))), s, 1.8e9,
+  function(u) { asked <<- c(asked, u); list(...) })
+d <- f(status = 200, html = page(doc("11111111", "Y-stol i bøg", 1500), doc("22222222", "Y-stol sort", 1500)))
+eq(d$url, "https://www.dba.dk/recommerce/forsale/item/11111111", "direct link"); eq(d$location, "Odense", "location")
+eq(grepl("sort=", asked), FALSE, "unsorted lookup")
+eq(grepl("/search?", f(status = 200, html = page(doc("1", "Y-stol i bøg", 1500), doc("2", "Y-stol i bøg", 1500)))$url, fixed = TRUE), TRUE, "two candidates: search link")
+eq(grepl("/item/2$", f(status = 200, html = page(doc("1", "Y-stol i bøg", 1500, 9e4), doc("2", "Y-stol i bøg", 1500)))$url), TRUE, "newest of two")
+f(status = 200, html = page()); eq(length(asked), 3L, "hourly cap")
+DBI::dbExecute(con, "DELETE FROM lookups"); s$links_per_hour <- 99
+suppressMessages(f(status = 403, html = "")); f(status = 200, html = page()); eq(length(asked), 4L, "stops after a refusal")
+s$find_links <- FALSE; f(status = 200, html = page()); eq(length(asked), 4L, "switch off"); DBI::dbDisconnect(con)
 cat("All tests passed\n")

@@ -41,10 +41,11 @@ push <- function(deals, looks, s) {
       httr2::req_body_json(list(topic = s$ntfy_topic, title = title, message = text, click = url, priority = priority)) |>
       httr2::req_timeout(20) |> httr2::req_perform(),
     error = function(e) message("Push failed: ", conditionMessage(e)))
+  place <- function(x) if (is.na(x)) "" else paste0(" (", x, ")")
   for (i in seq_len(min(nrow(deals), 10))) with(deals[i, ],
     send(paste0("DEAL ", kr(price), " (normal ", kr(median_price), ")"),
-         paste0(title, "\nEst. profit ", kr(est_profit), if (nzchar(notes)) paste0("\n", notes)), url, 4L))
+         paste0(title, place(location), "\nEst. profit ", kr(est_profit), if (nzchar(notes)) paste0("\n", notes)), url, 4L))
   for (i in seq_len(min(nrow(looks), 5))) with(looks[i, ],
-    send(paste0("Look: ", kr(price)), paste0(title, "\n", why), url, 3L))
+    send(paste0("Look: ", kr(price)), paste0(title, place(location), "\n", why), url, 3L))
   invisible()
 }

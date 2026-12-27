@@ -10,6 +10,7 @@ open_db <- function(dir) {
     trashed INTEGER DEFAULT 0, PRIMARY KEY (validity, uid))")
   DBI::dbExecute(con, "CREATE TABLE IF NOT EXISTS deals (id TEXT PRIMARY KEY, price REAL, at REAL, json TEXT)")
   DBI::dbExecute(con, "CREATE TABLE IF NOT EXISTS looks (id TEXT PRIMARY KEY, price REAL, at REAL, json TEXT)")
+  DBI::dbExecute(con, "CREATE TABLE IF NOT EXISTS lookups (at REAL, refused INTEGER)")
   con
 }
 
@@ -28,21 +29,28 @@ last_uid <- function(con, v)
 save_mail <- function(con, v, uid, n)
   DBI::dbExecute(con, "INSERT OR REPLACE INTO mails (validity, uid, listings) VALUES (?,?,?)", params = list(v, uid, n))
 
-# Saved deals, unless already reported at this price or lower
-save_deals <- function(con, deals, now, table = "deals") {
+# Drops finds already reported at this price or lower
+only_new <- function(con, deals, table = "deals") {
   if (!nrow(deals)) return(deals)
   old <- DBI::dbGetQuery(con, paste("SELECT id, price FROM", table))
   prev <- old$price[match(deals$id, old$id)]
-  deals <- deals[is.na(prev) | deals$price < prev, , drop = FALSE]
+  deals[is.na(prev) | deals$price < prev, , drop = FALSE]
+}
+
+save_deals <- function(con, deals, now, table = "deals") {
   for (i in seq_len(nrow(deals)))
     DBI::dbExecute(con, paste("INSERT OR REPLACE INTO", table, "VALUES (?,?,?,?)"),
-      params = list(deals$id[i], deals$price[i], now, as.character(jsonlite::toJSON(deals[i, ], digits = NA))))
-  deals
+      params = list(deals$id[i], deals$price[i], now, as.character(jsonlite::toJSON(deals[i, ], digits = NA, na = "null"))))
+  invisible(deals)
 }
 
 recent_looks <- function(con, since) {
   j <- DBI::dbGetQuery(con, "SELECT json FROM looks WHERE at > ? ORDER BY at DESC", params = list(since))$json
-  d <- do.call(rbind, lapply(j, jsonlite::fromJSON))
+  d <- do.call(rbind, lapply(j, function(x) {
+    x <- jsonlite::fromJSON(x)
+    if (is.null(x$location)) x$location <- NA_character_
+    x[order(names(x))]
+  }))
   if (is.null(d)) data.frame() else d
 }
 

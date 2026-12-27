@@ -145,7 +145,7 @@ parse_alert <- function(raw) {
 }
 
 # Link for one ad. Notifications carry no ad number, so unless the phone sent a link, open a DBA
-# search for the same title at exactly the same price, newest first. You open it; the bot never does.
+# search for the same title at exactly the same price, newest first. R/lookup.R may replace it with a direct link.
 ad_url <- function(a) {
   if (!is.na(a$link)) return(a$link)
   if (!startsWith(as.character(a$id), "n:")) return(paste0("https://www.dba.dk/recommerce/forsale/item/", a$id))

@@ -7,7 +7,7 @@ if (!l10n_info()[["UTF-8"]])   # cron often starts R without a UTF-8 locale
 if (file.exists(".Renviron")) readRenviron(".Renviron")
 
 source("settings.R", encoding = "UTF-8")
-for (f in c("text", "mail", "notify", "store", "score", "report")) source(file.path("R", paste0(f, ".R")), encoding = "UTF-8")
+for (f in c("text", "mail", "notify", "store", "score", "lookup", "report")) source(file.path("R", paste0(f, ".R")), encoding = "UTF-8")
 
 read_models <- function() utils::read.csv("models.csv", stringsAsFactors = FALSE, encoding = "UTF-8", na.strings = "",
   colClasses = c(floor = "numeric", ceiling = "numeric", ref_price = "numeric"))
@@ -78,10 +78,14 @@ run <- function(s = settings, now = as.numeric(Sys.time()), mail = TRUE, msgs = 
   deals <- do.call(rbind, found)
   deals <- if (is.null(deals)) data.frame() else deals[order(-deals$est_profit), ]
   if (nrow(deals)) deals <- deals[!duplicated(deals$id), ]
-  deals <- save_deals(con, deals, now)
+  deals <- only_new(con, deals)
   looks <- find_looks(all, judged, models, makers, s)
   if (nrow(looks)) looks <- looks[!looks$id %in% deals$id, , drop = FALSE]
-  looks <- save_deals(con, looks, now, "looks")
+  looks <- only_new(con, looks, "looks")
+  deals <- add_links(con, deals, s, now)
+  looks <- add_links(con, looks, s, now)
+  save_deals(con, deals, now)
+  save_deals(con, looks, now, "looks")
   since <- now - s$report_days * 86400
   write_report(recent_deals(con, since), recent_looks(con, since), s, now)
   push(deals, looks, s)
