@@ -26,6 +26,7 @@ queue_done <- function(s, n) if (n > 0) upstash(s, list("LTRIM", s$queue, as.cha
 
 parse_notification <- function(msg) {
   m <- tryCatch(as.list(jsonlite::fromJSON(msg)), error = function(e) NULL)
+  names(m) <- tolower(trimws(names(m)))     # the iPhone keyboard likes to add a space after a word
   x <- m$body; link <- as.character(m$url)
   if (length(link) != 1 || !grepl("^https://(www[.])?dba[.]dk/", link)) link <- NA_character_
   if (!is.character(x) || length(x) != 1) return(NULL)

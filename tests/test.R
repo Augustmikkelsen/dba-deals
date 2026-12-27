@@ -59,6 +59,8 @@ real <- list(c("TEAK", "450 kr. - Samsung The Frame TV-ramme 55”, lyst træloo
 msg <- function(t, b) as.character(jsonlite::toJSON(list(title = t, body = b), auto_unbox = TRUE))
 n4 <- parse_notification(msg(real[[4]][1], real[[4]][2]))
 eq(n4$price, 1600, "thousands"); eq(n4$title, sub("^1.600 kr. - ", "", real[[4]][2]), "ad title")
+n5 <- parse_notification('{"body ":"5.000 kr. - Pia Chair dk3","title ":"skal stol sjælland","extra ":""}')   # as first received
+eq(n5$title, "Pia Chair dk3", "field names with a space"); eq(n5$price, 5000, "field names with a space")
 eq(is.null(parse_notification("")), TRUE, "empty notification")
 eq(is.na(parse_notification(msg("x", "Gratis sofa"))$price), TRUE, "no price")
 ad1 <- cbind(id = "n:1", parse_notification(msg("x", "1.599 kr. - GUBI C-Chair Outdoor (6 stk. haves – spar stort!)")))
