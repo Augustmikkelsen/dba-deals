@@ -50,19 +50,21 @@ day and keeps them for 12 hours, which is too little here.
 
 ## 3. The iPhone (needs iOS 27)
 
-In iOS 27 the automation is part of the shortcut itself. Names are from the English version.
+In iOS 27 the automation is part of the shortcut itself. Spanish names are in brackets.
 
-1. Open Shortcuts and tap **+** to make a new shortcut. Tap **Edit** if the editor is not open.
-2. Tap **Automation** and choose **Notification**. Under **App**, choose DBA. Leave the filters empty.
+1. Open Shortcuts [Atajos] and tap **+** to make a new shortcut. Tap **Edit** if the editor is not open.
+2. Search [Buscar] for **Notification** [Notificación] and choose it. Under **App**, choose DBA. Leave the filters empty.
 3. Tap the arrow on that block. Turn **Automation** on and **Confirm Before Run** off.
-4. Add the action **Get Contents of URL**. The URL is your Upstash URL followed by `/rpush/dba`,
+4. Add the action **Get Contents of URL** [Obtener contenido de URL]. The URL is your Upstash URL followed by `/rpush/dba`,
    for example `https://your-database.upstash.io/rpush/dba`
 5. Tap the arrow next to the URL and set:
-   - Method: `POST`
-   - Headers: key `Authorization`, value `Bearer ` followed by the iPhone key (one space after Bearer)
-   - Request Body: `JSON`, with two text fields:
-     - `title`: Select Variable > Notification > Title
-     - `body`: Select Variable > Notification > Body
+   - Method [Método]: `POST`
+   - Headers [Cabeceras]: key `Authorization`, value `Bearer ` followed by the iPhone key (one space after
+     Bearer). Remove any empty header rows, and make sure the pasted key has no line break in it. Both
+     can give a "connection lost" error.
+   - Request Body [Cuerpo de la solicitud]: `JSON`, with two text fields:
+     - `title`: Select Variable > Notification > Title [Título]
+     - `body`: Select Variable > Notification > Body [Cuerpo]
 6. Tap the Info button, then **Privacy**, and turn on **Allow Running When Locked**.
 7. Lock the phone and wait for the next DBA notification. `tail run.log` on the server should show a
    new line. The text is only passed on if DBA's notifications are allowed to show previews.
