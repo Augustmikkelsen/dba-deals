@@ -1,0 +1,5 @@
+UPSTASH_REDIS_REST_URL="https://your-database.upstash.io"
+UPSTASH_REDIS_REST_TOKEN="your-rest-token"
+DBA_NTFY_TOPIC=
+DBA_MAIL_USER=
+DBA_MAIL_PASSWORD=

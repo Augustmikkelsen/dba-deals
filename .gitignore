@@ -1,0 +1,8 @@
+.Renviron
+data/
+run.log
+*.eml
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata

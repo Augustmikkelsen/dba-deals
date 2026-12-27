@@ -1,0 +1,29 @@
+maker,pattern
+Magnus Olesen,\bmagnus olesen\b
+Hans J. Wegner,\bwegner\w*\b
+Børge Mogensen,\bmogensen\w*\b
+Arne Jacobsen,\barne jacobsen\w*\b
+Finn Juhl,\bfinn juhl\w*\b
+Poul Kjærholm,\bkjaerholm\w*\b
+Poul Henningsen,\b(poul henningsen\w*|louis poulsen\w*)\b
+Verner Panton,\bpanton\w*\b
+Nanna Ditzel,\bditzel\w*\b
+Grete Jalk,\bgrete jalk\w*\b
+Kaare Klint,\b(kaare klint\w*|rud rasmussen\w*)\b
+Le Klint,\ble klint\b
+Fritz Hansen,\bfritz hansen\w*\b
+Carl Hansen,\bcarl hansen\w*\b
+PP Møbler,\bpp moebler\b
+Fredericia Furniture,\bfredericia (furniture|stolefabrik)\b
+France & Søn,\bfrance (og |and )?(soen|son)\b
+Getama,\bgetama\b
+Møller stole,\b(j ?l|niels( o| otto)?|n ?o) moeller\w*\b
+Kai Kristiansen,\bkai kristiansen\w*\b
+Arne Vodder,\b(vodder|sibast)\w*\b
+Ib Kofod-Larsen,\bkofod larsen\w*\b
+Hvidt & Mølgaard,\b(peter hvidt|hvidt (og )?moelgaard)\w*\b
+Erik Jørgensen,\berik joergensen\w*\b
+Johannes Andersen,\bjohannes andersen\w*\b
+Kurt Østervig,\boestervig\w*\b
+Fog & Mørup,\b(fog (og )?moerup|hammerborg)\w*\b
+Lyfa,\blyfa\b
