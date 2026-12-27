@@ -50,26 +50,22 @@ day and keeps them for 12 hours, which is too little here.
 
 ## 3. The iPhone (needs iOS 27)
 
-Spanish names are given where Apple's Spanish guide confirms them. The other names are English
-and may read differently on your phone.
+In iOS 27 the automation is part of the shortcut itself. Names are from the English version.
 
-1. Update the phone to iOS 27.
-2. Open **Atajos** (Shortcuts). Go to **Automatización** and tap **+**.
-3. Choose the **Notification** trigger, tap the app field and choose **DBA**. Leave the filters
-   for title, subtitle and message empty. Tap **Siguiente** if it is shown.
-4. Add the action **Obtener contenido de URL** (Get Contents of URL). As URL, type your Upstash URL
-   followed by `/rpush/dba`, for example `https://your-database.upstash.io/rpush/dba`
-5. Tap **Mostrar más** and set:
+1. Open Shortcuts and tap **+** to make a new shortcut. Tap **Edit** if the editor is not open.
+2. Tap **Automation** and choose **Notification**. Under **App**, choose DBA. Leave the filters empty.
+3. Tap the arrow on that block. Turn **Automation** on and **Confirm Before Run** off.
+4. Add the action **Get Contents of URL**. The URL is your Upstash URL followed by `/rpush/dba`,
+   for example `https://your-database.upstash.io/rpush/dba`
+5. Tap the arrow next to the URL and set:
    - Method: `POST`
-   - Headers: add one. Key `Authorization`, value `Bearer ` followed by the iPhone key
-     (one space after Bearer)
-   - **Solicitar cuerpo** (Request Body): `JSON`, with two text fields:
-     - `title`: the notification variable, then tap it and pick the title
-     - `body`: the notification variable, then tap it and pick the body
-6. Turn off "Confirm Before Run" if it is shown, tap **Listo**, and make sure the automation is on.
+   - Headers: key `Authorization`, value `Bearer ` followed by the iPhone key (one space after Bearer)
+   - Request Body: `JSON`, with two text fields:
+     - `title`: Select Variable > Notification > Title
+     - `body`: Select Variable > Notification > Body
+6. Tap the Info button, then **Privacy**, and turn on **Allow Running When Locked**.
 7. Lock the phone and wait for the next DBA notification. `tail run.log` on the server should show a
-   new line. If it only works when the phone is unlocked, look for "Allow Running When Locked"
-   in the shortcut's privacy settings.
+   new line. The text is only passed on if DBA's notifications are allowed to show previews.
 
 ## Set up the daily email (optional)
 
